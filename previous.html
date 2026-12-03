@@ -156,7 +156,7 @@ function setTopic(){topic=$("topic").value.trim()||DEF;localStorage.setItem("top
 function addAgent(){var n=$("an").value.trim();if(!n)return;pubN(topic,{method:"POST",body:JSON.stringify({name:n,role:$("ar").value,dept:$("ad").value||"عام",status:"idle",task:"اتضاف"})});$("an").value=""}
 $("topic").value=topic;$("cmdt").value=CT;$("tp").textContent=topic;render();conn();setInterval(render,3000);
 </script><button id="askh" onclick="pick('هند')">💬 اسأل هند</button><script>
-var APPV=26;
+var APPV=27;
 function chkUpd(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v>APPV){var b=document.getElementById("updb");if(!b){b=document.createElement("div");b.id="updb";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99999;background:#fde68a;color:#111;padding:10px;text-align:center;font-weight:bold;cursor:pointer";b.textContent="في نسخة جديدة (v"+j.v+") — اضغط للتحديث";b.onclick=function(){location.reload(true)};document.body.appendChild(b)}}}).catch(function(){})}
 setInterval(chkUpd,300000);setTimeout(chkUpd,8000);
 (function(){var d=document.createElement("div");d.style.cssText="position:fixed;bottom:6px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;background:#fffc;color:#111;padding:3px 8px;border-radius:8px";d.innerHTML='v'+APPV+' · <a href="previous.html" style="color:#1d4ed8">رجوع للنسخة السابقة</a>';document.body.appendChild(d)})();
@@ -169,4 +169,39 @@ else h+='<div style="max-height:55vh;overflow:auto">'+L.map(function(a){var u=/^
 h+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><label class="clip" style="font-size:14px;border:1px solid #cfd4da;border-radius:8px;padding:6px 12px;background:#fff">📥 استيراد<input type="file" accept=".json,.txt,application/json" style="display:none" onchange="impAcc(this)"></label>'+(L.length?'<button onclick="if(confirm(\'مسح الحسابات من الجهاز ده؟\')){localStorage.removeItem(\'accts\');openAcc()}">مسح</button>':'')+'<button onclick="closeM()">إغلاق</button></div>';
 $("modal").innerHTML=h;$("mask").className="mask on"}
 function impAcc(i){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);if(!Array.isArray(j))throw 0;j=j.filter(function(a){return a&&a.site}).map(function(a){return{site:String(a.site),username:String(a.username||""),login_url:String(a.login_url||"")}});localStorage.setItem("accts",JSON.stringify(j));openAcc()}catch(e){alert("الملف مش بصيغة صحيحة")}};r.readAsText(f)}
-</script><div id="vtoast" style="display:none;position:fixed;bottom:70px;right:12px;left:12px;background:#111827;color:#fff;padding:10px 14px;border-radius:10px;z-index:999;font-size:14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)"></div></body></html>
+</script><div id="vtoast" style="display:none;position:fixed;bottom:70px;right:12px;left:12px;background:#111827;color:#fff;padding:10px 14px;border-radius:10px;z-index:999;font-size:14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)"></div><div id="aisec"></div><style>
+.aicard{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.aibadge{font-size:12px;font-weight:700}
+.aion{color:#16803c}.aioff{color:#b91c1c}
+.aiserv{font-size:12px;color:#374151}
+.aichatlog{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.aimsg{padding:8px 10px;border-radius:10px;font-size:14px;max-width:88%;white-space:pre-wrap}
+.aime{background:#dbeafe;align-self:flex-start}
+.aiit{background:#f3f4f6;align-self:flex-end}
+.aimodel{font-size:11px;color:#6b7280}
+</style><script>
+var AI_OFFICES=[
+ {id:"hima-ai",co:"Hima AI",flag:"نموذجنا الداخلي",on:true,serv:"متصل فعلًا عبر Llama 3.3 70B على Cloudflare (مجاني)"},
+ {id:"meta",co:"Meta",flag:"Muse Ember (أحدث إصدار)",on:true,serv:"متصل فعلًا عبر Llama 4 Scout 17B على Cloudflare (مجاني)"},
+ {id:"openai-groq",co:"OpenAI",flag:"GPT-6.2 Astra (الأحدث، مدفوع فقط)",on:true,serv:"متصل فعلًا عبر النموذج المفتوح gpt-oss-120b على Groq (مجاني)"},
+ {id:"qwen-groq",co:"Alibaba Qwen",flag:"Qwen4-Max (الأحدث، مدفوع فقط)",on:true,serv:"متصل فعلًا عبر Qwen 3.8 27B على Groq (مجاني)"},
+ {id:"mistral",co:"Mistral AI",flag:"Mistral 3 (الأحدث)",on:true,serv:"متصل فعلًا عبر Mistral Small 3.1 24B على Cloudflare (مجاني)"},
+ {id:"deepseek",co:"DeepSeek",flag:"DeepSeek V4.1 (الأحدث)",on:false,why:"غير متصل: النموذج الحديث مدفوع على Cloudflare ولا يوجد مسار مجاني متاح حاليًا"},
+ {id:"gemini",co:"Google",flag:"Gemini 4 (الأحدث)",on:false,why:"غير متصل: الربط المجاني عبر Google AI Studio لم يكتمل بعد"},
+ {id:"anthropic",co:"Anthropic",flag:"Claude Opus 5.5 / Fable 5.2 (الأحدث)",on:false,why:"غير متصل: لا توجد خطة API مجانية"},
+ {id:"xai",co:"xAI",flag:"Grok 4.7 (الأحدث)",on:false,why:"غير متصل: لا توجد خطة API مجانية"}
+];
+var AIH=JSON.parse(localStorage.getItem("aih")||"{}");
+function renderAI(){var e=document.getElementById("aisec");if(!e)return;var h='<h2 style="margin:14px 0 6px">🌐 قسم الذكاء الاصطناعي — مكاتب الشركات العالمية</h2><div class="role" style="margin-bottom:8px">كل مكتب متصل بيرد من النموذج الحقيقي المكتوب اسمه. المكاتب غير المتصلة مكتوب سببها بصراحة.</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">';
+AI_OFFICES.forEach(function(o,i){h+='<div class="aicard"><div style="font-weight:700">'+o.co+'</div><div class="role">'+o.flag+'</div>'+(o.on?'<div class="aibadge aion">● متصل</div><div class="aiserv">'+o.serv+'</div><button onclick="openAIChat('+i+')">💬 محادثة</button>':'<div class="aibadge aioff">● غير متصل</div><div class="aiserv">'+o.why+'</div>')+'</div>'});
+e.innerHTML=h+"</div>"}
+function openAIChat(i){var o=AI_OFFICES[i],log=(AIH[o.id]||[]).map(function(m){return '<div class="aimsg '+(m.me?"aime":"aiit")+'">'+m.x.replace(/</g,"&lt;")+(m.model?'<div class="aimodel">'+m.model+'</div>':"")+'</div>'}).join("");
+$("modal").innerHTML='<h2 style="margin:0">'+o.co+'</h2><div class="role">'+o.serv+'</div><div class="aichatlog" id="ailog">'+log+'</div><div class="row"><input id="aitext" placeholder="اكتب رسالتك..." style="flex:1" onkeydown="if(event.key===\'Enter\')aiSend('+i+')"><button onclick="aiSend('+i+')">إرسال</button><button onclick="closeM()">إغلاق</button></div><div id="aistat" class="role"></div>';$("mask").className="mask on";var lg=$("ailog");lg.scrollTop=lg.scrollHeight}
+async function aiSend(i){var o=AI_OFFICES[i],t=$("aitext").value.trim(),st=$("aistat");if(!t)return;if(!CT){st.textContent="مفيش مفتاح أوامر. الصقه في الإعدادات.";return}
+st.textContent="النموذج بيرد...";$("aitext").value="";
+try{var r=await fetch("https://hima-reply.em19940920.workers.dev/reply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:CT,office:o.id,text:t})});var j=await r.json();
+if(j&&j.reply){(AIH[o.id]=AIH[o.id]||[]).push({me:true,x:t},{me:false,x:j.reply,model:j.model||""});localStorage.setItem("aih",JSON.stringify(AIH));st.textContent="";openAIChat(i)}
+else st.textContent="معلش، المكتب غير متاح الآن: "+((j&&(j.reason||j.error))||"خطأ غير معروف")}catch(e){st.textContent="فشل الاتصال — اتأكد من النت وجرب تاني."}}
+renderAI();
+</script>
+</body></html>
