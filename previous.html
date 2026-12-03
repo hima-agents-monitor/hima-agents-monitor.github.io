@@ -87,7 +87,7 @@ Object.keys(by).sort(function(x,y){var DD=DEPTS.concat(S.xd||[]),i=DD.indexOf(x)
  var L=S.l.filter(function(x){return!sel||x.n==sel}).slice(0,60);$("lt").textContent=sel?"سجل: "+sel:"آخر النشاط";$("sel").innerHTML=sel?'<button onclick="pick(null)">عرض الكل</button>':"";
  $("log").innerHTML=L.map(function(x){return"<div><time>"+hm(x.t)+"</time><b>"+x.n+"</b> ("+({working:"شغال",idle:"هادي",off:"ساب"}[x.s]||x.s||"")+") "+x.k+"</div>"}).join("")}
 function pick(n){sel=n;openM(n)}
-var CT=localStorage.getItem("cmdtopic")||"",SENT=JSON.parse(localStorage.getItem("sent")||"[]"),PEND=JSON.parse(localStorage.getItem("pend")||"[]");
+var CT=(window.AndroidVoice&&AndroidVoice.getCmdKey?AndroidVoice.getCmdKey():"")||localStorage.getItem("cmdtopic")||"",SENT=JSON.parse(localStorage.getItem("sent")||"[]"),PEND=JSON.parse(localStorage.getItem("pend")||"[]");
 function setCmd(){CT=$("cmdt").value.trim();localStorage.setItem("cmdtopic",CT)}
 function clearChat(n){var b=$("clrb");if(b.dataset.ok!="1"){b.dataset.ok="1";b.textContent="تأكيد مسح سجل "+n;b.style.background="#fecaca";return}S.l=S.l.filter(function(x){return x.n!=n});SENT=SENT.filter(function(x){return x.agent!=n});S.r=(S.r||[]).filter(function(x){return x.n!=n});localStorage.setItem("sent",JSON.stringify(SENT));save();openM(n)}
 function openHire(d){$("modal").innerHTML='<h2 style="margin:0">إضافة موظف جديد</h2><div class="role">القسم: '+d+'</div><div class="row"><input id="hn" placeholder="اسم الموظف" style="flex:1"></div><textarea id="ht" placeholder="شغله / مهمته" style="margin-top:8px"></textarea><div class="row"><button id="hsend" data-d="'+d.replace(/"/g,"&quot;")+'" onclick="sendHire(this.dataset.d)">إضافة</button><button onclick="closeM()">إغلاق</button></div><div id="hstat" class="role" style="font-weight:600"></div>';$("mask").className="mask on"}
@@ -156,7 +156,7 @@ function setTopic(){topic=$("topic").value.trim()||DEF;localStorage.setItem("top
 function addAgent(){var n=$("an").value.trim();if(!n)return;pubN(topic,{method:"POST",body:JSON.stringify({name:n,role:$("ar").value,dept:$("ad").value||"عام",status:"idle",task:"اتضاف"})});$("an").value=""}
 $("topic").value=topic;$("cmdt").value=CT;$("tp").textContent=topic;render();conn();setInterval(render,3000);
 </script><button id="askh" onclick="pick('هند')">💬 اسأل هند</button><script>
-var APPV=27;
+var APPV=28;
 function chkUpd(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v>APPV){var b=document.getElementById("updb");if(!b){b=document.createElement("div");b.id="updb";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99999;background:#fde68a;color:#111;padding:10px;text-align:center;font-weight:bold;cursor:pointer";b.textContent="في نسخة جديدة (v"+j.v+") — اضغط للتحديث";b.onclick=function(){location.reload(true)};document.body.appendChild(b)}}}).catch(function(){})}
 setInterval(chkUpd,300000);setTimeout(chkUpd,8000);
 (function(){var d=document.createElement("div");d.style.cssText="position:fixed;bottom:6px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;background:#fffc;color:#111;padding:3px 8px;border-radius:8px";d.innerHTML='v'+APPV+' · <a href="previous.html" style="color:#1d4ed8">رجوع للنسخة السابقة</a>';document.body.appendChild(d)})();
