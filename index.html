@@ -156,7 +156,7 @@ function setTopic(){topic=$("topic").value.trim()||DEF;localStorage.setItem("top
 function addAgent(){var n=$("an").value.trim();if(!n)return;pubN(topic,{method:"POST",body:JSON.stringify({name:n,role:$("ar").value,dept:$("ad").value||"عام",status:"idle",task:"اتضاف"})});$("an").value=""}
 $("topic").value=topic;$("cmdt").value=CT;$("tp").textContent=topic;render();conn();setInterval(render,3000);
 </script><button id="askh" onclick="pick('هند')">💬 اسأل هند</button><script>
-var APPV=29;
+var APPV=30;
 function chkUpd(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v>APPV){var b=document.getElementById("updb");if(!b){b=document.createElement("div");b.id="updb";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99999;background:#fde68a;color:#111;padding:10px;text-align:center;font-weight:bold;cursor:pointer";b.textContent="في نسخة جديدة (v"+j.v+") — اضغط للتحديث";b.onclick=function(){location.reload(true)};document.body.appendChild(b)}}}).catch(function(){})}
 setInterval(chkUpd,300000);setTimeout(chkUpd,8000);
 (function(){var d=document.createElement("div");d.style.cssText="position:fixed;bottom:6px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;background:#fffc;color:#111;padding:3px 8px;border-radius:8px";d.innerHTML='v'+APPV+' · <a href="previous.html" style="color:#1d4ed8">رجوع للنسخة السابقة</a>';document.body.appendChild(d)})();
@@ -187,7 +187,7 @@ var AI_OFFICES=[
  {id:"qwen-groq",co:"Alibaba Qwen",flag:"Qwen4-Max (الأحدث، مدفوع فقط)",on:true,serv:"متصل فعلًا عبر Qwen 3.8 27B على Groq (مجاني)"},
  {id:"mistral",co:"Mistral AI",flag:"Mistral 3 (الأحدث)",on:true,serv:"متصل فعلًا عبر Mistral Small 3.1 24B على Cloudflare (مجاني)"},
  {id:"deepseek",co:"DeepSeek",flag:"DeepSeek V4.1 (الأحدث)",on:false,why:"غير متصل: النموذج الحديث مدفوع على Cloudflare ولا يوجد مسار مجاني متاح حاليًا"},
- {id:"gemini",co:"Google",flag:"Gemini 4 (الأحدث)",on:false,why:"غير متصل: الربط المجاني عبر Google AI Studio لم يكتمل بعد"},
+ {id:"gemini",co:"Google",flag:"Gemini 4 (الأحدث، مدفوع فقط)",on:true,serv:"متصل فعلًا عبر Gemini 3 Flash على Google AI Studio (مجاني)"},
  {id:"anthropic",co:"Anthropic",flag:"Claude Opus 5.5 / Fable 5.2 (الأحدث)",on:false,why:"غير متصل: لا توجد خطة API مجانية"},
  {id:"xai",co:"xAI",flag:"Grok 4.7 (الأحدث)",on:false,why:"غير متصل: لا توجد خطة API مجانية"}
 ];
